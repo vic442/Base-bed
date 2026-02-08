@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/utils/Base64.sol";
+import "@openzeppelin/contracts/utils/Strings.sol";
+
+/**
+ * @title TheFirstBed
+ * @dev A fully on-chain 3D SVG Bed for the Base Network.
+ */
+contract BaseBed is ERC721 {
+    uint256 public totalSupply;
+    mapping(uint256 => bool) public isSleeping;
+
+    constructor() ERC721("Base Bed", "BED") {}
+
+    function mint() external {
+        totalSupply++;
+        _safeMint(msg.sender, totalSupply);
+    }
+
+    /**
+     * @notice Toggle the sleep status of your bed.
+     */
+    function toggleSleep(uint256 _tokenId) external {
+        require(ownerOf(_tokenId) == msg.sender, "Not your bed");
+        isSleeping[_tokenId] = !isSleeping[_tokenId];
+    }
+
+    /**
+     * @dev Generates the SVG string for the isometric bed.
+     */
+    function generateSVG(uint256 _tokenId) public view returns (string memory) {
+        string memory color = isSleeping[_tokenId] ? "#1a1a2e" : "#0052FF";
+        string memory statusText = isSleeping[_tokenId] ? "ZZZ..." : "REST";
+
+        return string(abi.encodePacked(
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'>",
+            "<rect width='200' height='200' fill='", color, "'/>",
+            "<path d='M40 100 l60 30 l60 -30 l-60 -30 z' fill='white' stroke='black'/>", // Mattress
+            "<path d='M40 100 v20 l60 30 v-20 z' fill='#cccccc'/>", // Side
+            "<rect x='130' y='75' width='25' height='15' fill='#eeeeee'/>", // Pillow
+            "<text x='50%' y='
